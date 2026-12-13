@@ -75,7 +75,7 @@ PawCare/
 **1. Clone repository**
 
 ```bash
-git clone https://github.com/USERNAME/pawcare.git
+git clone https://github.com/nursoleha5/pawcare.git
 cd pawcare
 ```
 
