@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - PawCare{% endblock %}
+{% block content %}
+<div class="error-box panel">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ '⛔' if code == 403 else '⚠️' }} {{ title }}</h1>
+  <p class="muted">{{ msg }}</p>
+  <a class="btn" href="{{ url_for('index') }}">Kembali ke Dashboard</a>
+</div>
+{% endblock %}

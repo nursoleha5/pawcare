@@ -1,0 +1,12 @@
+venv
+.venv
+__pycache__
+*.pyc
+*.db
+.env
+.git
+.gitignore
+README.md
+salinan_db.db
+.vscode
+screenshots

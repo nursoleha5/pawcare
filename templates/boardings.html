@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Penitipan - PawCare{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>📋 {{ 'Data Penitipan' if me.role == 'admin' else 'Penitipan Saya' }}</h1>
+  {% if me.role == 'admin' %}<a class="btn" href="{{ url_for('boarding_add') }}">+ Tambah Penitipan</a>{% endif %}
+</div>
+<form class="filter" method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="Cari nama hewan atau pemilik...">
+  <select name="status">
+    <option value="">Semua status</option>
+    {% for s in statuses %}<option {% if s == st %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <button class="btn">Filter</button>
+  {% if q or st %}<a href="{{ url_for('boardings') }}">Reset</a>{% endif %}
+</form>
+<div class="panel table-wrap">
+<table>
+  <tr><th>Hewan</th><th>Pemilik</th><th>Layanan</th><th>Masuk</th><th>Keluar</th><th>Hari</th><th>Biaya</th><th>Status</th><th>Aksi</th></tr>
+  {% for b in boardings %}
+  <tr>
+    <td><span class="mini-avatar">{{ b.species | species_icon }}</span> <b>{{ b.pet_name }}</b></td>
+    <td>{{ b.owner_name }}</td>
+    <td>{{ b.service | service_icon }} {{ b.service }}</td>
+    <td>{{ b.check_in }}</td><td>{{ b.check_out }}</td><td>{{ b.hari }}</td><td>{{ b.biaya | rupiah }}</td>
+    <td>
+      {% if me.role == 'admin' %}
+      <form method="post" action="{{ url_for('boarding_status', bid=b.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="status" class="badge-select {{ b.status | status_class }}" onchange="this.form.submit()">
+          {% for s in statuses %}<option {% if s == b.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+      </form>
+      {% else %}<span class="badge {{ b.status | status_class }}">{{ b.status }}</span>{% endif %}
+    </td>
+    <td class="actions">
+      <a class="btn btn-sm btn-outline" href="{{ url_for('invoice', bid=b.id) }}">Nota</a>
+      {% if me.role == 'admin' %}
+      <form method="post" action="{{ url_for('boarding_delete', bid=b.id) }}" onsubmit="return confirm('Hapus data penitipan ini?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-sm danger">Hapus</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9" class="muted">Tidak ada data penitipan yang cocok.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

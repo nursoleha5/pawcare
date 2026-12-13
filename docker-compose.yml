@@ -1,0 +1,12 @@
+services:
+  pawcare:
+    build: .
+    container_name: pawcare
+    ports:
+      - "5000:5000"
+    volumes:
+      - pawcare-data:/data
+    restart: unless-stopped
+
+volumes:
+  pawcare-data:

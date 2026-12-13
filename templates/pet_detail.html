@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ pet.name }} - PawCare{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ pet.species | species_icon }} {{ pet.name }}</h1>
+  {% if me.role == 'admin' %}
+  <div>
+    <a class="btn" href="{{ url_for('boarding_add', pet_id=pet.id) }}">+ Penitipan Baru</a>
+    <a class="btn btn-outline" href="{{ url_for('pet_edit', pet_id=pet.id) }}">Edit</a>
+  </div>
+  {% endif %}
+</div>
+<section class="grid-2">
+  <div class="panel">
+    <h2>Profil</h2>
+    <p><b>Jenis:</b> {{ pet.species }}</p>
+    <p><b>Ras:</b> {{ pet.breed or '-' }}</p>
+    <p><b>Pemilik:</b> {{ pet.owner_name }}</p>
+    <p><b>Kontak:</b> {{ pet.owner_contact or '-' }}</p>
+    <p><b>Catatan:</b> {{ pet.notes or '-' }}</p>
+  </div>
+  <div class="panel">
+    <h2>Ringkasan</h2>
+    <div class="stat-big">{{ history | length }}<small>kali penitipan</small></div>
+    <div class="stat-big">{{ total | rupiah }}<small>total estimasi biaya</small></div>
+  </div>
+</section>
+<div class="panel table-wrap">
+  <h2>Riwayat Penitipan</h2>
+  <table>
+    <tr><th>Layanan</th><th>Masuk</th><th>Keluar</th><th>Biaya</th><th>Status</th><th>Nota</th></tr>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.service | service_icon }} {{ h.service }}</td><td>{{ h.check_in }}</td><td>{{ h.check_out }}</td>
+      <td>{{ h.biaya | rupiah }}</td><td><span class="badge {{ h.status | status_class }}">{{ h.status }}</span></td>
+      <td><a href="{{ url_for('invoice', bid=h.id) }}">Lihat</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">Belum ada riwayat.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<p><a href="{{ url_for('pets') }}">← Kembali</a></p>
+{% endblock %}

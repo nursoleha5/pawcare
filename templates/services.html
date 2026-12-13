@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Layanan - PawCare{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>🛎️ Layanan</h1><p class="muted">Katalog layanan yang ditawarkan PawCare beserta tarif per hari.</p></div>
+  {% if me.role == 'admin' %}<a class="btn" href="{{ url_for('service_add') }}">+ Tambah Layanan</a>{% endif %}
+</div>
+<div class="svc-grid">
+  {% for s in services %}
+  {% if s.active or me.role == 'admin' %}
+  <div class="svc-card {{ '' if s.active else 'off' }}">
+    <div class="svc-head">
+      <div class="svc-icon">{{ s.icon }}</div>
+      {% if me.role == 'admin' %}<span class="badge {{ 'siap-dijemput' if s.active else 'selesai' }}">{{ 'Aktif' if s.active else 'Nonaktif' }}</span>{% endif %}
+    </div>
+    <h3>{{ s.name }}</h3>
+    <p class="muted">{{ s.description or 'Tidak ada deskripsi.' }}</p>
+    <div class="svc-price">{{ s.price | rupiah }}<small> / hari</small></div>
+    {% if me.role == 'admin' %}
+    <div class="svc-stats"><span>📋 {{ s.count }} penitipan</span><span>💰 {{ s.revenue | rupiah }}</span></div>
+    <div class="actions">
+      <a class="btn btn-sm" href="{{ url_for('service_edit', sid=s.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('service_toggle', sid=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-sm btn-outline">{{ 'Nonaktifkan' if s.active else 'Aktifkan' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('service_delete', sid=s.id) }}" onsubmit="return confirm('Hapus layanan ini?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-sm danger">Hapus</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

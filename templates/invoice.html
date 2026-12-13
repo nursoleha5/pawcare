@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Nota {{ nomor }} - PawCare{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <h1>🧾 Nota Penitipan</h1>
+  <div>
+    <button class="btn" onclick="window.print()">🖨️ Cetak</button>
+    <a class="btn btn-outline" href="{{ url_for('boardings') }}">Kembali</a>
+  </div>
+</div>
+<div class="invoice panel">
+  <div class="inv-head">
+    <div><h2>🐾 PawCare</h2><small>Penitipan &amp; Perawatan Hewan</small></div>
+    <div class="inv-no"><b>{{ nomor }}</b><small>Tanggal cetak: {{ tanggal }}</small></div>
+  </div>
+  <div class="inv-grid">
+    <div><small>Pemilik</small><p><b>{{ b.owner_name }}</b><br>{{ b.owner_contact or '-' }}</p></div>
+    <div><small>Hewan</small><p><b>{{ b.species | species_icon }} {{ b.pet_name }}</b><br>{{ b.species }}{% if b.breed %} · {{ b.breed }}{% endif %}</p></div>
+    <div><small>Status</small><p><span class="badge {{ b.status | status_class }}">{{ b.status }}</span></p></div>
+  </div>
+  <table>
+    <tr><th>Layanan</th><th>Masuk</th><th>Keluar</th><th>Tarif/hari</th><th>Hari</th><th>Subtotal</th></tr>
+    <tr>
+      <td>{{ b.service | service_icon }} {{ b.service }}</td><td>{{ b.check_in }}</td><td>{{ b.check_out }}</td>
+      <td>{{ b.harga | rupiah }}</td><td>{{ b.hari }}</td><td>{{ b.biaya | rupiah }}</td>
+    </tr>
+  </table>
+  <div class="inv-total">Total: <b>{{ b.biaya | rupiah }}</b></div>
+  <p class="muted small">Terima kasih telah mempercayakan hewan kesayangan Anda kepada PawCare.</p>
+</div>
+{% endblock %}

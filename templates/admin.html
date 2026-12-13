@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin - PawCare{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>🛡️ Panel Admin</h1><p class="muted">Manajemen akun dan pemantauan keamanan.</p></div></div>
+<section class="stats">
+  <div class="stat"><div class="stat-icon bg-blue">👥</div><div><h3>{{ stats.users }}</h3><p>Akun Terdaftar</p></div></div>
+  <div class="stat"><div class="stat-icon bg-green">🔓</div><div><h3>{{ stats.logins }}</h3><p>Login Berhasil</p></div></div>
+  <div class="stat"><div class="stat-icon bg-orange">⚠️</div><div><h3>{{ stats.failed }}</h3><p>Login Gagal</p></div></div>
+  <div class="stat"><div class="stat-icon bg-purple">⛔</div><div><h3>{{ stats.denied }}</h3><p>Akses Ditolak</p></div></div>
+</section>
+<section class="grid-2">
+  <div class="panel table-wrap">
+    <h2>Daftar Akun</h2>
+    <table>
+      <tr><th>Username</th><th>Role</th><th>Hewan</th><th>Aksi</th></tr>
+      {% for u in users %}
+      <tr>
+        <td><b>{{ u.username }}</b></td>
+        <td><span class="badge role-{{ u.role }}">{{ u.role | upper }}</span></td>
+        <td>{{ u.jumlah_hewan }}</td>
+        <td>
+          {% if u.id != me.id %}
+          <form method="post" action="{{ url_for('user_delete', uid=u.id) }}" onsubmit="return confirm('Hapus akun ini?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn-sm danger">Hapus</button>
+          </form>
+          {% else %}<span class="muted small">(Anda)</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Tambah Akun</h2>
+    <form method="post" action="{{ url_for('user_add') }}" class="form" style="max-width:none">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username <input name="username" required></label>
+      <label>Password <input type="password" name="password" required><small class="muted">Minimal 8 karakter, ada huruf dan angka.</small></label>
+      <label>Role
+        <select name="role"><option value="user">USER (hanya melihat)</option><option value="admin">ADMIN (kelola data)</option></select>
+      </label>
+      <button class="btn">Buat Akun</button>
+    </form>
+  </div>
+</section>
+<div class="panel table-wrap">
+  <h2>📜 Log Aktivitas (40 terbaru)</h2>
+  <table>
+    <tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Detail</th><th>IP</th></tr>
+    {% for l in logs %}
+    <tr><td>{{ l.time }}</td><td>{{ l.username }}</td>
+      <td><span class="badge {{ l.action | log_class }}">{{ l.action }}</span></td>
+      <td>{{ l.detail }}</td><td>{{ l.ip }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Belum ada log.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

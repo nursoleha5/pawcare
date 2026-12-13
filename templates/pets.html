@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Data Hewan - PawCare{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>🐶 {{ 'Data Hewan' if me.role == 'admin' else 'Hewan Saya' }}</h1>
+  {% if me.role == 'admin' %}<a class="btn" href="{{ url_for('pet_add') }}">+ Tambah Hewan</a>{% endif %}
+</div>
+<form class="filter" method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="Cari nama hewan atau pemilik...">
+  <select name="species">
+    <option value="">Semua jenis</option>
+    {% for s in species %}<option {% if s == sp %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <button class="btn">Cari</button>
+  {% if q or sp %}<a href="{{ url_for('pets') }}">Reset</a>{% endif %}
+</form>
+<div class="pet-grid">
+  {% for p in pets %}
+  <div class="pet-card">
+    <div class="pet-top">
+      <div class="avatar big">{{ p.species | species_icon }}</div>
+      <div><h3>{{ p.name }}</h3><small>{{ p.species }}{% if p.breed %} · {{ p.breed }}{% endif %}</small></div>
+    </div>
+    <p>👤 {{ p.owner_name }}</p>
+    <p>📞 {{ p.owner_contact or '-' }}</p>
+    <p class="note">📝 {{ p.notes or 'Tidak ada catatan' }}</p>
+    <p><span class="pill">{{ p.jumlah }} kali penitipan</span>
+       {% if me.role == 'admin' %}<span class="pill">🔑 {{ p.akun or 'belum ditautkan' }}</span>{% endif %}</p>
+    <div class="actions">
+      <a class="btn btn-sm" href="{{ url_for('pet_detail', pet_id=p.id) }}">Detail</a>
+      {% if me.role == 'admin' %}
+      <a class="btn btn-sm btn-outline" href="{{ url_for('pet_edit', pet_id=p.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('pet_delete', pet_id=p.id) }}" onsubmit="return confirm('Hapus hewan ini beserta data penitipannya?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-sm danger">Hapus</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="muted">Tidak ada data hewan yang cocok.</p>
+  {% endfor %}
+</div>
+{% endblock %}

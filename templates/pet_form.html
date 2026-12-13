@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if pet else 'Tambah' }} Hewan - PawCare{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ '✏️ Edit Hewan' if pet else '➕ Tambah Hewan' }}</h1></div>
+<form method="post" class="form panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nama Hewan <input name="name" value="{{ pet.name if pet }}" required></label>
+  <label>Jenis
+    <select name="species">
+      {% for s in species %}<option {% if pet and pet.species == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Ras <input name="breed" value="{{ pet.breed or '' if pet }}"></label>
+  <label>Nama Pemilik <input name="owner_name" value="{{ pet.owner_name if pet }}" required></label>
+  <label>Kontak Pemilik <input name="owner_contact" value="{{ pet.owner_contact or '' if pet }}"></label>
+  <label>Akun Pemilik (agar pemilik bisa melihat datanya)
+    <select name="user_id">
+      <option value="">- Tidak ditautkan -</option>
+      {% for a in accounts %}<option value="{{ a.id }}" {% if pet and pet.user_id == a.id %}selected{% endif %}>{{ a.username }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Catatan (alergi, makanan, dll) <textarea name="notes" rows="3">{{ pet.notes or '' if pet }}</textarea></label>
+  <button class="btn">Simpan</button>
+  <a href="{{ url_for('pets') }}">Batal</a>
+</form>
+{% endblock %}

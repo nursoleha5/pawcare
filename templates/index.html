@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - PawCare{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Selamat datang di PawCare 👋</h1>
+    <p>Kelola penitipan, grooming, dan perawatan hewan kesayangan pelanggan dalam satu tempat.</p>
+    <a class="btn btn-light" href="{{ url_for('boarding_add') }}">+ Penitipan Baru</a>
+    <a class="btn btn-ghost" href="{{ url_for('pet_add') }}">+ Tambah Hewan</a>
+    <a class="btn btn-ghost" href="{{ url_for('services') }}">Lihat Layanan</a>
+  </div>
+  <div class="hero-art">
+    <span class="bubble b1">🐱</span><span class="bubble b2">🐶</span><span class="bubble b3">🐰</span>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat"><div class="stat-icon bg-green">🐾</div><div><h3>{{ total_pets }}</h3><p>Total Hewan</p></div></div>
+  <div class="stat"><div class="stat-icon bg-blue">🏠</div><div><h3>{{ aktif }}</h3><p>Penitipan Aktif</p></div></div>
+  <div class="stat"><div class="stat-icon bg-orange">✅</div><div><h3>{{ siap }}</h3><p>Siap Dijemput</p></div></div>
+  <div class="stat"><div class="stat-icon bg-purple">💰</div><div><h3>{{ revenue | rupiah }}</h3><p>Estimasi Pendapatan</p></div></div>
+</section>
+<section class="stats">
+  <div class="stat"><div class="stat-icon bg-blue">🛎️</div><div><h3>{{ layanan_aktif }}</h3><p>Layanan Aktif</p></div></div>
+  <div class="stat"><div class="stat-icon bg-orange">🏆</div><div><h3 class="sm">{{ terpopuler or '-' }}</h3><p>Layanan Terpopuler</p></div></div>
+  <div class="stat"><div class="stat-icon bg-green">🧾</div><div><h3>{{ rata2 | rupiah }}</h3><p>Rata-rata / Penitipan</p></div></div>
+  <div class="stat"><div class="stat-icon bg-purple">📅</div><div><h3>{{ masuk_hari_ini | length }} / {{ jemput_hari_ini | length }}</h3><p>Masuk / Jemput Hari Ini</p></div></div>
+</section>
+
+<section class="grid-2">
+  <div class="panel">
+    <h2>Penitipan per Layanan</h2>
+    {% for s in service_bars %}
+    <div class="bar-row">
+      <span class="bar-label">{{ s.icon }} {{ s.name }}</span>
+      <div class="bar-track"><div class="bar-fill" style="width: {{ s.pct }}%"></div></div>
+      <span class="bar-num">{{ s.count }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="panel">
+    <h2>Status Penitipan</h2>
+    <div class="donut-wrap">
+      <div class="donut" style="background: {{ donut }}"><div class="donut-hole"><b>{{ total_b }}</b><small>total</small></div></div>
+      <ul class="legend">
+        {% for l in legend %}
+        <li><span class="dot" style="background: {{ l.color }}"></span>{{ l.name }} <b>{{ l.count }}</b></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="panel">
+    <h2>Tren Pendapatan 6 Bulan</h2>
+    <div class="cols">
+      {% for t in trend %}
+      <div class="col">
+        <small class="col-val">{{ t.count }}x</small>
+        <div class="col-area"><div class="col-bar" style="height: {{ t.pct }}%" title="{{ t.revenue | rupiah }}"></div></div>
+        <small>{{ t.label }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Jadwal Hari Ini</h2>
+    <h4 class="sub">📥 Masuk hari ini</h4>
+    {% for r in masuk_hari_ini %}
+      <div class="recent"><div class="avatar">{{ r.species | species_icon }}</div>
+      <div class="recent-info"><b>{{ r.pet_name }}</b><small>{{ r.service }} · {{ r.owner_name }}</small></div></div>
+    {% else %}<p class="muted small">Tidak ada.</p>{% endfor %}
+    <h4 class="sub">📤 Jemput hari ini</h4>
+    {% for r in jemput_hari_ini %}
+      <div class="recent"><div class="avatar">{{ r.species | species_icon }}</div>
+      <div class="recent-info"><b>{{ r.pet_name }}</b><small>{{ r.service }} · {{ r.owner_name }}</small></div>
+      <span class="badge {{ r.status | status_class }}">{{ r.status }}</span></div>
+    {% else %}<p class="muted small">Tidak ada.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="panel">
+    <h2>Penitipan Terbaru</h2>
+    {% for r in recent %}
+    <div class="recent">
+      <div class="avatar">{{ r.species | species_icon }}</div>
+      <div class="recent-info"><b>{{ r.pet_name }}</b><small>{{ r.service | service_icon }} {{ r.service }} · {{ r.check_in }}</small></div>
+      <span class="badge {{ r.status | status_class }}">{{ r.status }}</span>
+    </div>
+    {% else %}
+    <p class="muted">Belum ada penitipan.</p>
+    {% endfor %}
+  </div>
+  <div class="panel">
+    <h2>Pendapatan per Layanan</h2>
+    {% for s in service_bars %}
+    <div class="rev-row"><span>{{ s.icon }} {{ s.name }}</span><b>{{ s.revenue | rupiah }}</b></div>
+    {% endfor %}
+    <h2 class="mt">Jenis Hewan</h2>
+    <div class="chips">
+      {% for s in species_counts %}
+      <div class="chip"><span>{{ s.species | species_icon }}</span> {{ s.species }} <b>{{ s.n }}</b></div>
+      {% else %}<p class="muted">Belum ada data hewan.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

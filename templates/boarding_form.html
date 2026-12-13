@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Tambah Penitipan - PawCare{% endblock %}
+{% block content %}
+<div class="page-head"><h1>➕ Tambah Penitipan</h1></div>
+{% if not pets %}
+  <div class="panel">Belum ada hewan. <a href="{{ url_for('pet_add') }}">Tambah hewan dulu</a>.</div>
+{% else %}
+<form method="post" class="form panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Hewan
+    <select name="pet_id">
+      {% for p in pets %}<option value="{{ p.id }}" {% if p.id == selected %}selected{% endif %}>{{ p.species | species_icon }} {{ p.name }} (pemilik: {{ p.owner_name }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Layanan
+    <select name="service" id="service">
+      {% for s in services %}<option value="{{ s.name }}" data-price="{{ s.price }}">{{ s.icon }} {{ s.name }} - {{ s.price | rupiah }}/hari</option>{% endfor %}
+    </select>
+  </label>
+  <label>Tanggal Masuk <input type="date" name="check_in" id="check_in" value="{{ today }}" required></label>
+  <label>Tanggal Keluar <input type="date" name="check_out" id="check_out" value="{{ today }}" required></label>
+  <div class="estimate">Estimasi biaya: <b id="est-total">Rp 0</b> <small id="est-detail"></small></div>
+  <button class="btn">Simpan</button>
+  <a href="{{ url_for('boardings') }}">Batal</a>
+</form>
+<script>
+  const svc = document.getElementById('service');
+  const ci = document.getElementById('check_in');
+  const co = document.getElementById('check_out');
+  function rp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+  function hitung() {
+    const price = parseInt(svc.selectedOptions[0].dataset.price || 0);
+    let days = Math.round((new Date(co.value) - new Date(ci.value)) / 86400000);
+    if (isNaN(days) || days < 1) days = 1;
+    document.getElementById('est-total').textContent = rp(price * days);
+    document.getElementById('est-detail').textContent = '(' + rp(price) + ' × ' + days + ' hari)';
+  }
+  [svc, ci, co].forEach(el => el.addEventListener('change', hitung));
+  hitung();
+</script>
+{% endif %}
+{% endblock %}

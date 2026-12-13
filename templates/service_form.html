@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if svc else 'Tambah' }} Layanan - PawCare{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ '✏️ Edit Layanan' if svc else '➕ Tambah Layanan' }}</h1></div>
+<form method="post" class="form panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nama Layanan <input name="name" value="{{ svc.name if svc }}" required></label>
+  <label>Deskripsi <textarea name="description" rows="3">{{ svc.description or '' if svc }}</textarea></label>
+  <label>Tarif per Hari (Rp) <input type="number" name="price" min="0" step="1000" value="{{ svc.price if svc else 50000 }}" required></label>
+  <label>Ikon
+    <select name="icon">
+      {% for i in icons %}<option {% if svc and svc.icon == i %}selected{% endif %}>{{ i }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn">Simpan</button>
+  <a href="{{ url_for('services') }}">Batal</a>
+</form>
+{% endblock %}

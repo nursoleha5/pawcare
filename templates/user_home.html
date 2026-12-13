@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Beranda - PawCare{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Halo, {{ me.username }} 👋</h1>
+    <p>Pantau kondisi dan status penitipan hewan kesayangan Anda di sini.</p>
+  </div>
+  <div class="hero-art"><span class="bubble b1">🐱</span><span class="bubble b2">🐶</span><span class="bubble b3">🐰</span></div>
+</section>
+<section class="stats">
+  <div class="stat"><div class="stat-icon bg-green">🐾</div><div><h3>{{ pets | length }}</h3><p>Hewan Saya</p></div></div>
+  <div class="stat"><div class="stat-icon bg-blue">🏠</div><div><h3>{{ aktif }}</h3><p>Penitipan Aktif</p></div></div>
+  <div class="stat"><div class="stat-icon bg-orange">✅</div><div><h3>{{ siap }}</h3><p>Siap Dijemput</p></div></div>
+</section>
+<section class="grid-2">
+  <div class="panel">
+    <h2>Hewan Saya</h2>
+    {% for p in pets %}
+    <div class="recent"><div class="avatar">{{ p.species | species_icon }}</div>
+      <div class="recent-info"><b>{{ p.name }}</b><small>{{ p.species }}{% if p.breed %} · {{ p.breed }}{% endif %}</small></div>
+      <a href="{{ url_for('pet_detail', pet_id=p.id) }}">Detail</a></div>
+    {% else %}<p class="muted">Belum ada hewan yang ditautkan ke akun Anda. Hubungi admin.</p>{% endfor %}
+  </div>
+  <div class="panel">
+    <h2>Status Penitipan</h2>
+    {% for r in items[:6] %}
+    <div class="recent"><div class="avatar">{{ r.species | species_icon }}</div>
+      <div class="recent-info"><b>{{ r.pet_name }}</b><small>{{ r.service | service_icon }} {{ r.service }} · {{ r.check_in }}</small></div>
+      <span class="badge {{ r.status | status_class }}">{{ r.status }}</span></div>
+    {% else %}<p class="muted">Belum ada penitipan.</p>{% endfor %}
+  </div>
+</section>
+<p class="muted small">Akun dengan role USER hanya dapat melihat data (read-only) milik sendiri.</p>
+{% endblock %}

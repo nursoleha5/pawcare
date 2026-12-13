@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PawCare{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if me %}
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-icon">🐾</span> PawCare</div>
+    <nav>
+      <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">🏠 Dashboard</a>
+      {% if me.role == 'admin' %}
+      <a href="{{ url_for('pets') }}" class="{% if request.endpoint in ('pets','pet_add','pet_edit','pet_detail') %}active{% endif %}">🐶 Data Hewan</a>
+      <a href="{{ url_for('boardings') }}" class="{% if request.endpoint in ('boardings','boarding_add','invoice') %}active{% endif %}">📋 Penitipan</a>
+      <a href="{{ url_for('services') }}" class="{% if request.endpoint in ('services','service_add','service_edit') %}active{% endif %}">🛎️ Layanan</a>
+      <a href="{{ url_for('admin') }}" class="{% if request.endpoint == 'admin' %}active{% endif %}">🛡️ Panel Admin</a>
+      {% else %}
+      <a href="{{ url_for('pets') }}" class="{% if request.endpoint in ('pets','pet_detail') %}active{% endif %}">🐶 Hewan Saya</a>
+      <a href="{{ url_for('boardings') }}" class="{% if request.endpoint in ('boardings','invoice') %}active{% endif %}">📋 Penitipan Saya</a>
+      <a href="{{ url_for('services') }}" class="{% if request.endpoint == 'services' %}active{% endif %}">🛎️ Layanan</a>
+      {% endif %}
+    </nav>
+    <div class="side-user">
+      <div>👤 <b>{{ me.username }}</b></div>
+      <span class="badge role-{{ me.role }}">{{ me.role | upper }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-sm logout">Keluar</button>
+      </form>
+    </div>
+  </aside>
+  {% endif %}
+  <main class="content">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - PawCare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+  <div class="login-wrap">
+    <div class="login-art">
+      <h1>🐾 PawCare</h1>
+      <p>Sistem Penitipan &amp; Perawatan Hewan</p>
+      <div class="login-bubbles"><span>🐱</span><span>🐶</span><span>🐰</span></div>
+    </div>
+    <form method="post" class="login-card" autocomplete="off">
+      <h2>Masuk</h2>
+      <p class="muted">Silakan login untuk melanjutkan.</p>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username <input name="username" required autofocus></label>
+      <label>Password <input type="password" name="password" required></label>
+      <button class="btn login-btn">Login</button>
+    </form>
+  </div>
+</body>
+</html>
